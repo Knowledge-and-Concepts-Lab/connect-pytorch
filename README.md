@@ -17,6 +17,7 @@ CONNECT is for researchers and students who want to:
 
 | Part | Topic | Status |
 | --- | --- | --- |
+| (0) | Python for PyTorch: classes, `__init__`, `self` and the PyTorch workflow, for readers new to them | [draft](tutorials/0-python-for-pytorch/) |
 | (a) | Feed-forward networks: the Rumelhart model of semantic cognition | [draft](tutorials/a-feed-forward/) |
 | (b) | Simple recurrent networks: the n-back task | planned |
 | (c) | Deep convolutional networks for image classification | planned |
