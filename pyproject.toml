@@ -11,7 +11,7 @@ dependencies = ["torch>=2.2", "numpy"]
 
 [project.optional-dependencies]
 plot = ["matplotlib", "pandas"]
-dev = ["pytest", "nbmake", "matplotlib", "pandas", "scipy", "scikit-learn", "jupyterlab"]
+dev = ["pytest", "nbmake", "torchvision", "matplotlib", "pandas", "scipy", "scikit-learn", "jupyterlab"]
 
 [project.urls]
 Homepage = "https://github.com/Knowledge-and-Concepts-Lab/connect-pytorch"

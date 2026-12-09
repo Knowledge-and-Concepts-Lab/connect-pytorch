@@ -8,3 +8,7 @@ dist/
 .venv/
 site/
 .DS_Store
+
+# Data downloaded or written by the tutorial notebooks
+tutorials/**/data/
+tutorials/**/my_digits/

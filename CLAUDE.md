@@ -26,3 +26,4 @@ reference only: do not port its code.
   network needs about 10,000 Adam epochs to learn all 36 attributes, and XOR gets stuck from about 1 seed in 5.
   The SRN notebook (b) takes 5-10 minutes; its 3-back SRN needs about 2,000 RMSprop epochs, and the LSTM there
   memorises its training set (that contrast is the point of the section, so recheck it after any change).
+  The DCNN notebook (c) needs torchvision and downloads MNIST into `tutorials/c-dcnn/data/` (git-ignored).
