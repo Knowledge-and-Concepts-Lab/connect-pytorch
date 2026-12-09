@@ -1,0 +1,30 @@
+[project]
+name = "connect-pytorch"
+description = "Contemporary Neural Networks for Engaging Cognitive Theory: continuous-time recurrent networks and damage simulations in PyTorch"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dynamic = ["version"]
+authors = [{ name = "Tim Rogers" }]
+dependencies = ["torch>=2.2", "numpy"]
+
+[project.optional-dependencies]
+plot = ["matplotlib", "pandas"]
+dev = ["pytest", "nbmake", "matplotlib", "pandas", "scipy", "scikit-learn", "jupyterlab"]
+
+[project.urls]
+Homepage = "https://github.com/Knowledge-and-Concepts-Lab/connect-pytorch"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/connect/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/connect"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

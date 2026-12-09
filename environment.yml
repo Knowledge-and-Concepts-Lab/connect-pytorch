@@ -1,0 +1,16 @@
+name: connect
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pytorch
+  - numpy
+  - scipy
+  - scikit-learn
+  - matplotlib
+  - pandas
+  - jupyterlab
+  - ipykernel
+  - pytest
+  - nbmake
+  - hatch
