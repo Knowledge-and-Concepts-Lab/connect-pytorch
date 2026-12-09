@@ -1,16 +1,22 @@
+# conda supplies Python; pip supplies the packages, from prebuilt wheels.
+# (Solving the full package list with conda's classic solver is very slow.)
 name: connect
 channels:
   - conda-forge
 dependencies:
   - python=3.12
-  - pytorch
-  - numpy
-  - scipy
-  - scikit-learn
-  - matplotlib
-  - pandas
-  - jupyterlab
-  - ipykernel
-  - pytest
-  - nbmake
-  - hatch
+  - pip
+  - pip:
+      - torch
+      - numpy
+      - scipy
+      - scikit-learn
+      - matplotlib
+      - pandas
+      - jupyterlab
+      - ipykernel
+      - nbclient
+      - nbformat
+      - nbmake
+      - pytest
+      - hatch

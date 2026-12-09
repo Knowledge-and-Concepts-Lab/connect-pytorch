@@ -9,5 +9,18 @@ reference only: do not port its code.
 - The step size is called `dt`, not `tau`. Updating is synchronous by default, with an `update="async"` option.
 - Tutorials (a)–(c) use plain PyTorch, not this library. The TensorFlow originals are in
   `C:\Github\lab-website\content\tutorials\tensorflow\`.
-- Environment: conda env `connect` (`environment.yml`). Run tests with `pytest`, and notebooks with
-  `pytest --nbmake tutorials`.
+- Environment: conda env `connect` (`environment.yml`; conda for Python, pip for packages, because conda's classic
+  solver stalls on the full list). Interpreter: `C:\Users\ttrog\Anaconda3\envs\connect\python.exe`.
+- Tests: `pytest --nbmake tutorials tests`. `tutorials/conftest.py` skips `*_exercise.ipynb`; cells tagged
+  `skip-execution` (Colab-only, e.g. mounting Google Drive) are not run.
+
+## Tutorial notebooks
+
+- The complete notebook (`<name>.ipynb`) is the single source. It is committed with its outputs, because the lab
+  website shows the complete notebook with results.
+- After editing one, rerun it with `python tools/execute_notebooks.py <notebook>`, then regenerate the exercise version
+  with `python tools/make_exercises.py <notebook>`. Never edit `*_exercise.ipynb` by hand.
+- In the complete notebook, a code cell tagged `exercise` is blanked in the exercise version and replaced by the
+  comment lines in its `exercise_hint` metadata.
+- Seeds are fixed so results reproduce. Check the figures after any change to training settings: the Rumelhart
+  network needs about 10,000 Adam epochs to learn all 36 attributes, and XOR gets stuck from about 1 seed in 5.

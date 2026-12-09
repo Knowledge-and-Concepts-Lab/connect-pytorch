@@ -10,14 +10,14 @@ CONNECT is for researchers and students who want to:
   noise, all reversible and reproducible;
 - work through a tutorial series, from feed-forward networks to damage in recurrent attractor networks.
 
-> **Status:** early development. The library API is not yet implemented. The first tutorial, a feed-forward model of
-> semantic cognition, is under way.
+> **Status:** early development. The library API is not yet implemented. A draft of the first tutorial, a feed-forward
+> model of semantic cognition, is ready.
 
 ## Tutorials
 
 | Part | Topic | Status |
 | --- | --- | --- |
-| (a) | Feed-forward networks: the Rumelhart model of semantic cognition | in progress |
+| (a) | Feed-forward networks: the Rumelhart model of semantic cognition | [draft](tutorials/a-feed-forward/) |
 | (b) | Simple recurrent networks: the n-back task | planned |
 | (c) | Deep convolutional networks for image classification | planned |
 | (d) | Continuous-time recurrence, first step | planned |
@@ -34,7 +34,14 @@ for you to write.
 conda env create -f environment.yml
 conda activate connect
 pip install -e . --no-deps
-pytest
+pytest --nbmake tutorials tests
+```
+
+After editing a tutorial notebook, rerun it and regenerate its exercise version:
+
+```bash
+python tools/execute_notebooks.py tutorials/a-feed-forward/rumelhart_network.ipynb
+python tools/make_exercises.py tutorials/a-feed-forward/rumelhart_network.ipynb
 ```
 
 ## Background
