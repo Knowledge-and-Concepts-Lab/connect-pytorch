@@ -24,3 +24,5 @@ reference only: do not port its code.
   comment lines in its `exercise_hint` metadata.
 - Seeds are fixed so results reproduce. Check the figures after any change to training settings: the Rumelhart
   network needs about 10,000 Adam epochs to learn all 36 attributes, and XOR gets stuck from about 1 seed in 5.
+  The SRN notebook (b) takes 5-10 minutes; its 3-back SRN needs about 2,000 RMSprop epochs, and the LSTM there
+  memorises its training set (that contrast is the point of the section, so recheck it after any change).
