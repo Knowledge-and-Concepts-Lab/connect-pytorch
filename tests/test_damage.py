@@ -137,3 +137,131 @@ def test_sweep():
                          levels=[0.0, 0.25, 0.5], repeats=3, measure=measure, seed=2)
     assert again.equals(table)
     assert torch.equal(torch.get_rng_state(), before)
+
+
+# ------------------------------------------------------------------ ordinary PyTorch models
+
+import copy
+import warnings
+
+import torch.nn as nn
+
+
+class RumelhartNet(nn.Module):
+    """As in tutorials/a-feed-forward/rumelhart_network.ipynb."""
+
+    def __init__(self, n_items=8, n_item_rep=8, n_queries=4, n_hidden=15, n_attributes=36):
+        super().__init__()
+        self.item_rep = nn.Linear(n_items, n_item_rep)
+        self.hidden = nn.Linear(n_item_rep + n_queries, n_hidden)
+        self.attributes = nn.Linear(n_hidden, n_attributes)
+
+    def forward(self, item, query):
+        item_rep = torch.sigmoid(self.item_rep(item))
+        hidden = torch.sigmoid(self.hidden(torch.cat([item_rep, query], dim=1)))
+        attributes = torch.sigmoid(self.attributes(hidden))
+        return {'item_rep': item_rep, 'hidden': hidden, 'attributes': attributes}
+
+
+ITEM = torch.eye(8).repeat_interleave(4, dim=0)
+QUERY = torch.eye(4).repeat(8, 1)
+
+
+def rumnet(seed=0):
+    torch.manual_seed(seed)
+    return RumelhartNet()
+
+
+def test_plain_model_weight_damage_and_exact_undo():
+    model = rumnet()
+    keys = set(model.state_dict())
+    weight = model.hidden.weight
+    intact = model(ITEM, QUERY)['attributes'].detach()
+    noise = damage.weight_noise(model, sd=1.0, projections='hidden', seed=0)
+    removed = damage.remove_connections(model, ['hidden', 'attributes.weight'], proportion=0.5, seed=0)
+    assert damage.lesions(model) == [noise, removed]
+    keep = removed.details['hidden']
+    assert torch.allclose(model.hidden.weight, (weight + noise.details['hidden']) * keep)
+    assert not torch.allclose(model(ITEM, QUERY)['attributes'], intact)
+    # removed connections stay removed during training, and get no gradient
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    model(ITEM, QUERY)['attributes'].sum().backward()
+    original = model.parametrizations.hidden.weight.original if hasattr(model, 'parametrizations') else \
+        model.hidden.parametrizations.weight.original
+    assert (original.grad[keep == 0] == 0).all()
+    optimizer.step()
+    assert (model.hidden.weight[keep == 0] == 0).all()
+    optimizer.zero_grad()
+    noise.undo()  # undo in any order
+    removed.undo()
+    assert set(model.state_dict()) == keys
+    assert model.hidden.weight is weight  # the same Parameter, so optimizers still update it
+    assert not any(hasattr(m, 'parametrizations') for m in model.modules())
+
+
+def test_plain_model_undo_restores_exactly():
+    model = rumnet()
+    intact = model(ITEM, QUERY)['attributes'].detach()
+    with damage.scale_weights(model, 0.3), damage.remove_connections(model, proportion=0.3, seed=1):
+        assert set(damage.lesions(model)[1].details) == {'item_rep.weight', 'hidden.weight', 'attributes.weight'}
+    assert torch.equal(model(ITEM, QUERY)['attributes'].detach(), intact)
+
+
+def test_plain_model_remove_units():
+    model = rumnet()
+    with pytest.warns(UserWarning, match='net input'):
+        lesion = damage.remove_units(model, 'item_rep', number=3, seed=0)
+    out = model(ITEM, QUERY)['item_rep']
+    assert torch.allclose(out[:, lesion.details], torch.tensor(0.5))  # sigmoid(0): the documented caveat
+    with pytest.raises(ValueError, match='only 5 are left'):
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            damage.remove_units(model, 'item_rep', number=6)
+    damage.undo_all(model)
+    assert damage.lesions(model) == []
+    # a layer whose output is the activation: removed units are silent
+    seq = nn.Sequential(nn.Linear(4, 6), nn.Sigmoid())
+    with damage.remove_units(seq, '1', units=[0, 2]):
+        assert (seq(torch.rand(3, 4))[:, [0, 2]] == 0).all()
+
+
+def test_plain_model_sweep():
+    model = rumnet()
+    table = damage.sweep(model, lambda m, level: damage.weight_noise(m, sd=level), levels=[0.0, 1.0], repeats=2,
+                         measure=lambda m: m(ITEM, QUERY)['attributes'].mean().item())
+    assert len(table) == 4 and damage.lesions(model) == []
+
+
+# ------------------------------------------------------------------ the same network in CONNECT
+
+def rumelhart_network():
+    net = connect.Network(dt=1.0)
+    net.add_group('item', 8, bias=False)
+    net.add_group('query', 4, bias=False)
+    net.add_group('item_rep', 8, instant=True)
+    net.add_group('hidden', 15, instant=True)
+    net.add_group('attributes', 36, instant=True)
+    net.connect('item', 'item_rep')
+    net.connect('item_rep', 'hidden')
+    net.connect('query', 'hidden')
+    net.connect('hidden', 'attributes')
+    return net
+
+
+def test_connect_version_of_rumelhart_network_matches():
+    model = rumnet()
+    net = rumelhart_network()
+    with torch.no_grad():
+        net.projections['item->item_rep'].weight.copy_(model.item_rep.weight)
+        net.biases['item_rep'].copy_(model.item_rep.bias)
+        net.projections['item_rep->hidden'].weight.copy_(model.hidden.weight[:, :8])
+        net.projections['query->hidden'].weight.copy_(model.hidden.weight[:, 8:])
+        net.biases['hidden'].copy_(model.hidden.bias)
+        net.projections['hidden->attributes'].weight.copy_(model.attributes.weight)
+        net.biases['attributes'].copy_(model.attributes.bias)
+    expected = model(ITEM, QUERY)
+    trace = net(inputs={'item': ITEM, 'query': QUERY}, ticks=1)
+    for name in ['item_rep', 'hidden', 'attributes']:
+        torch.testing.assert_close(trace.final(name), expected[name])
+    with damage.remove_units(net, 'item_rep', units=[1, 2]):
+        assert (net(inputs={'item': ITEM, 'query': QUERY}, ticks=1).final('item_rep')[:, [1, 2]] == 0).all()
