@@ -15,7 +15,9 @@ properties before shared ones, with few false alarms.
   the most active in the healthy network (0.98, against 0.86 for general names), yet general names are by far the
   most robust to damage (70% correct at the heaviest noise, against 20% for basic names). The same pattern held with
   a second seed. A last section uses the attribute labels to show that properties shared by many items survive damage
-  longer than distinctive ones (the canary keeps *can move* but loses *can sing*).
+  longer than distinctive ones (the canary keeps *can move* but loses *can sing*), and that coherence matters as well
+  as number: *is red* (4 items from four categories) is lost sooner than *has wings* (the 4 birds), and under heavy
+  damage is increasingly given to items that are not red.
 - **Part 2** shows why removing *units* from a plain PyTorch model is not straightforward (the `item_rep` layer's
   output is a net input, so "removed" sigmoid units sit at 0.5), rebuilds the same network as a CONNECT network with
   instant groups, copies the trained weights into it (outputs agree to about 1e-9), and removes units properly.
