@@ -31,3 +31,7 @@ reference only: do not port its code.
   The SRN notebook (b) takes 5-10 minutes; its 3-back SRN needs about 2,000 RMSprop epochs, and the LSTM there
   memorises its training set (that contrast is the point of the section, so recheck it after any change).
   The DCNN notebook (c) needs torchvision and downloads MNIST into `tutorials/c-dcnn/data/` (git-ignored).
+  Tutorial (e) `pmsp_reading.ipynb` takes about 6 minutes; part 3 downloads Plaut's PMSP files via
+  `connect.datasets.load_pmsp()` (cached in `~/.cache/connect`). Never commit those files: they are Plaut's, and the copyright notice on
+  his paper pages says his works may not be reposted without permission. Its made-up language needs about 2,000 epochs for the low-frequency exceptions
+  to be learned; the frequency × regularity interaction only appears once they are, so recheck it after any change.

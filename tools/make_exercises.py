@@ -26,7 +26,9 @@ def make_exercise(path: Path) -> Path:
         cell.execution_count = None
         if "exercise" in cell.metadata.get("tags", []):
             hint = cell.metadata.get("exercise_hint", "Your code here")
-            cell.source = "\n".join(f"# {line}" if line else "#" for line in hint.splitlines())
+            # hint lines become comments; lines already written as comments are kept as they are
+            cell.source = "\n".join(line if line.startswith("#") else (f"# {line}" if line else "#")
+                                    for line in hint.splitlines())
     target = path.with_name(path.stem + "_exercise.ipynb")
     nbformat.write(out, target)
     return target
