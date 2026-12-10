@@ -85,6 +85,15 @@ def test_load_pmsp():
     for ws in (d.words, d.taraban, d.glushko, d.besner, d.surface):  # the unit coding gives back every pronunciation
         assert d.pronounce(ws.phonology) == ws.pronunciations
     assert d.words.words[:3] == ['ace', 'ache', 'act']
+    # PMSP's response rule: the most active vowel is read however weak, and only one vowel is read
+    pint = d.words.phonology[d.words.words.index('pint')].clone()
+    vowels = slice(d.phoneme_labels.index('a'), d.phoneme_labels.index('Y') + 1)
+    pint[vowels] = 0.1
+    pint[d.phoneme_labels.index('I')] = 0.3          # the correct vowel, below threshold but the most active
+    assert d.pronounce(pint) == ['pInt']
+    pint[d.phoneme_labels.index('i')] = 0.9          # a stronger competitor wins, and only one vowel is read
+    pint[d.phoneme_labels.index('I')] = 0.8
+    assert d.pronounce(pint) == ['pint']
 
 
 # ------------------------------------------------------------------ hub and spokes

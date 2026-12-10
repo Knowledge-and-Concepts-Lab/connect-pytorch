@@ -39,3 +39,9 @@ reference only: do not port its code.
   general-before-specific naming order are the points of the notebook, so recheck them after any change.
   Tutorial (f) `rumelhart_damage.ipynb` trains the network of (a) (seed 1, 10,000 Adam epochs) and must keep the same
   data, class and training as (a); if (a) changes, change (f) to match.
+  Tutorial (g) `recurrent_damage.ipynb` takes about 4 minutes (the PMSP training with semantics is most of it). It
+  follows PMSP simulation 4 in an attractor network: sqrt(f + 2) error weights, semantic soft input
+  S = g log(f+2) t / (log(f+2) t + k) with g = 3, k = 2000, and Adam with weight_decay=1e-4 (L2, not AdamW: decoupled
+  decay does not give the error-vs-decay balance the division of labor depends on). With g = 5 the phonological
+  pathway gives up even the high-frequency exceptions. Hub latency and error types use weight noise into the hub:
+  removing hub units does not slow naming in this model.

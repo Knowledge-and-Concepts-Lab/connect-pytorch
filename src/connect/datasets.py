@@ -84,19 +84,24 @@ class PMSP:
     def pronounce(self, phonology: torch.Tensor, threshold: float = 0.5) -> list[str]:
         """Turn phonological activations (items, 61) into pronunciation strings.
 
-        The phonemes of the units above `threshold` are read in unit order, which PMSP chose so that this is mostly
-        the spoken order. The exception is a coda such as /ps/, /ks/ or /ts/: a marker unit ('P', 'K' or '+') says
+        The consonants of the units above `threshold` are read in unit order, which PMSP chose so that this is mostly
+        the spoken order. As in PMSP, every pronunciation has exactly one vowel: the most active vowel unit, however
+        weak. The exception to the order is a coda such as /ps/, /ks/ or /ts/: a marker unit ('P', 'K' or '+') says
         that the /p/, /k/ or /t/ comes before the /s/, so it is read at the marker's place, not at its own.
         """
         phonology = torch.as_tensor(phonology)
         if phonology.dim() == 1:
             phonology = phonology[None]
         markers = {"P": "p", "K": "k", "+": "t"}
-        coda_start = self.phoneme_labels.index("Y") + 1  # the last vowel unit
+        vowel_start = self.phoneme_labels.index("a")  # the first vowel unit
+        coda_start = self.phoneme_labels.index("Y") + 1  # the unit after the last vowel unit
         result = []
         for row in phonology:
             phonemes, moved = [], set()
-            for i in torch.nonzero(row > threshold).flatten().tolist():
+            on = row > threshold
+            on[vowel_start:coda_start] = False
+            on[vowel_start + row[vowel_start:coda_start].argmax()] = True
+            for i in torch.nonzero(on).flatten().tolist():
                 label = self.phoneme_labels[i]
                 if label in markers:
                     phonemes.append(markers[label])
