@@ -7,6 +7,13 @@ properties before shared ones, with few false alarms.
 - **Part 1** damages the plain PyTorch model: one lesion (weight noise on the item-to-representation weights), how
   `undo` and `with` blocks work, then `damage.sweep` over noise levels (20 repeats each) and over removed connections.
   With noise sd 4, the network keeps every general and basic name but loses the specific names of half the items.
+- **How often the network gets feedback.** Shows how to scale the error of particular patterns or output units with
+  `nn.BCELoss(weight=...)` (and `unit_weight=` in CONNECT's losses), as a stand-in for presenting them less often.
+  Using the extended training environment of Rogers & McClelland (2004) (21 items, 6 relations), it gives the
+  general-name patterns 5% of the error and the specific-name patterns 30%. Basic names are then learned first and
+  are the most active in the healthy network (0.96, against 0.88 for general names), yet general names are by far the
+  most robust to damage (75% correct at the heaviest noise, against 27% for basic names). The same pattern held with
+  a second seed and with general names at 10%; with the 8-item set it appears too, but more weakly.
 - **Part 2** shows why removing *units* from a plain PyTorch model is not straightforward (the `item_rep` layer's
   output is a net input, so "removed" sigmoid units sit at 0.5), rebuilds the same network as a CONNECT network with
   instant groups, copies the trained weights into it (outputs agree to about 1e-9), and removes units properly.
@@ -16,7 +23,8 @@ properties before shared ones, with few false alarms.
 | File | What it is |
 | --- | --- |
 | `rumelhart_damage.ipynb` | The complete notebook, with results |
-| `rumelhart_damage_exercise.ipynb` | The "try it yourself" version: the knowledge measures, the noise sweep and the CONNECT network are left for you to write |
+| `rumelhart_damage_exercise.ipynb` | The "try it yourself" version: the knowledge measures, the noise sweep and the CONNECT network are left for you to write, with the error weighting |
 | `rumpats.csv` | The training patterns (the same file as in tutorial (a)) |
+| `rumext_output_pats.csv` | The extended training environment of Rogers & McClelland (2004): 126 patterns (21 items × 6 relations), 53 attributes |
 
-The notebook runs in about a minute. There was no TensorFlow version of this tutorial.
+The notebook runs in about two minutes. There was no TensorFlow version of this tutorial.

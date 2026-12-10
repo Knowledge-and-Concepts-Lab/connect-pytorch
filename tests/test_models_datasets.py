@@ -108,3 +108,17 @@ def test_hub_and_spokes_clamp_then_release():
     trace = net(inputs={'visual': clamp}, ticks=6)
     assert torch.equal(trace['visual'][:, :3], torch.ones(1, 3, 2))
     assert (trace['visual'][:, 3:] < 1).all()
+
+
+def test_unit_weight_scales_units():
+    output = torch.tensor([[0.2, 0.6]])
+    target = torch.tensor([[0.0, 1.0]])
+    assert losses.mse(output, target, unit_weight=torch.tensor([1.0, 0.0])).item() == pytest.approx(0.04 / 2)
+    both = losses.bce(output, target, weight=torch.tensor([2.0]), unit_weight=torch.tensor([0.5, 0.5]))
+    assert both.item() == pytest.approx(losses.bce(output, target).item())
+    seq = torch.rand(3, 4, 2)  # (batch, ticks, units): a per-unit weight broadcasts over batch and ticks
+    w = torch.tensor([1.0, 3.0])
+    expected = ((seq - 0.5) ** 2 * w).mean()
+    assert losses.mse(seq, torch.full((3, 4, 2), 0.5), unit_weight=w).item() == pytest.approx(expected.item())
+    with pytest.raises(ValueError, match='does not broadcast'):
+        losses.mse(seq, torch.zeros(3, 4, 2), unit_weight=torch.ones(3))
