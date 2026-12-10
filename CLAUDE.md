@@ -5,6 +5,7 @@ cognitive modelling. It succeeds the TensorFlow `connectionist` package (`C:\Git
 reference only: do not port its code.
 
 - Design document: https://claude.ai/artifact/NYr2stDT8TDKUgZ44jEfNT (a Claude Doc; read it with the docs tools).
+- Network API, reviewed and approved by TR: `docs/design/network-api.md` (its decisions table is authoritative).
 - Distribution name `connect-pytorch`; import name `connect`; brand name CONNECT.
 - The step size is called `dt`, not `tau`. Updating is synchronous by default, with an `update="async"` option.
 - Tutorials (a)–(d) use plain PyTorch, not this library; (d) writes the continuous-time loop out by hand and is the
