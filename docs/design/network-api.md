@@ -48,8 +48,10 @@ for epoch in range(3000):
     optimizer.step()
 ```
 
-With the same random seed, this should reproduce tutorial (d)'s results exactly, and that becomes the library's first
-test.
+The same random seed does not give the same starting weights as tutorial (d), because the library creates its
+parameters in a different order. So the library's first test (`tests/test_network.py::test_matches_tutorial_d`)
+copies (d)'s weights into a `Network` and checks that every tick's activations, and every gradient, match (d)'s.
+Biases start at zero; projection weights start like PyTorch's `nn.Linear`, uniform within ±1/√(number of senders).
 
 ## Groups
 
@@ -93,7 +95,7 @@ structured connectivity; masked-out weights stay at zero during training. Connec
 ## Running the network
 
 ```python
-trace = net(inputs=None, soft_inputs=None, ticks=30, update='sync', record_net=False)
+trace = net(inputs=None, soft_inputs=None, ticks=30, update='sync', record_net=False, generator=None)
 ```
 
 ### Inputs: hard and soft clamping
