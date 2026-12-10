@@ -1,7 +1,7 @@
 # CONNECT `Network` API: a sketch for review
 
 **Status:** reviewed by TR, 2026-12-09; the API is approved, and the decisions are recorded at the end. Not built yet.
-The code below shows how the library will be *used*. One question is still open: the default for `integrate`.
+The code below shows how the library will be *used*.
 
 ## What the library is for
 
@@ -57,19 +57,19 @@ test.
 net.add_group(name, size,
               activation='sigmoid',    # 'sigmoid', 'tanh', 'relu', 'linear' or 'softmax'
               dt=None,                 # None: use the network's dt; set per group for faster or slower units
-              integrate='net',         # 'net' (default) or 'activation': what is averaged over time; see below
+              integrate='activation',  # 'activation' (default, as in LENS) or 'net': what is averaged over time
               bias=True,               # a learnable bias for each unit
               noise=0.0,               # s.d. of Gaussian noise added to the net input on every tick
-              initial=None,            # starting net input; None = 0 (activation 0.5 for sigmoid units)
+              initial=None,            # starting activation; None = rest, f(0) (0.5 for sigmoid units)
               instant=False)           # True: no time-averaging; computed from the current tick's activations
 ```
 
 **Time-averaging.** On every tick, each non-instant group updates as in tutorial (d):
 
-- `integrate='net'`: net(t) = dt · (Σ w·a + b + noise + soft input) + (1 − dt) · net(t − 1); a(t) = f(net(t)).
-  This is PMSP (1996) equation 15 and LENS's `IN_INTEGR`.
-- `integrate='activation'`: a(t) = dt · f(Σ w·a + b + ...) + (1 − dt) · a(t − 1). This is LENS's default, and what the
-  old TensorFlow `connectionist` package did.
+- `integrate='activation'` (the default): a(t) = dt · f(Σ w·a + b + noise + soft input) + (1 − dt) · a(t − 1). This
+  is LENS's default, what the old TensorFlow `connectionist` package did, and what tutorial (d) does.
+- `integrate='net'`: net(t) = dt · (Σ w·a + b + ...) + (1 − dt) · net(t − 1); a(t) = f(net(t)). This is PMSP (1996)
+  equation 15 and LENS's `IN_INTEGR`; `connect.models.pmsp` uses it.
 
 **Instant groups** have no dynamics of their own: on each tick they are computed from their senders' *current*
 activations, like a layer of a feed-forward network. The speller's letter units are an example. Instant groups are
@@ -234,7 +234,7 @@ Yes these are good names.
 
 | Question | Decision |
 | --- | --- |
-| 1. Integration | Both `'net'` and `'activation'` are available. **Default still open**: LENS and the old package integrate activations by default; PMSP (equation 15) integrates net input. |
+| 1. Integration | `'activation'` is the default, as in LENS and the old package; `'net'` (PMSP equation 15) is available. Tutorial (d) uses activation averaging to match. |
 | 2. Instant groups | Keep them. |
 | 3. Async with dt below 1 | Allowed: `update='async'` works with any `dt`. |
 | 4. Clamping | `inputs=` hard-clamps, `soft_inputs=` soft-clamps. |

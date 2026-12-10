@@ -8,6 +8,8 @@ reference only: do not port its code.
 - Network API, reviewed and approved by TR: `docs/design/network-api.md` (its decisions table is authoritative).
 - Distribution name `connect-pytorch`; import name `connect`; brand name CONNECT.
 - The step size is called `dt`, not `tau`. Updating is synchronous by default, with an `update="async"` option.
+  Time-averaging integrates activations by default (`integrate="activation"`, as in LENS); `integrate="net"` is the
+  alternative (PMSP). Units start at rest, f(0).
 - Tutorials (a)–(d) use plain PyTorch, not this library; (d) writes the continuous-time loop out by hand and is the
   reference behaviour for the library's `Network`. The library is introduced in (e) (decided 2026-12-09). The TensorFlow originals are in
   `C:\Github\lab-website\content\tutorials\tensorflow\`.

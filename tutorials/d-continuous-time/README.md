@@ -18,9 +18,10 @@ Adapted from the lab's TensorFlow tutorial, which used the `TimeAveragedRNN` lay
 package. Differences from the original:
 
 - The continuous-time update is written out as a loop, like the SRN in tutorial (b).
-- The update averages each unit's *net input* over time, net(t) = dt · input + (1 − dt) · net(t − 1), as planned for
-  the CONNECT library. The old layer averaged activations instead.
-- With this update, the original's SGD with learning rate 10 did not learn the task in 1000 epochs (it works with
-  activation averaging). The notebook uses Adam with learning rate 0.01 for 3000 epochs instead. A check over 5 seeds
-  each found the same time course of hidden-state grouping (first letter, then vowel, then last letter) with either
-  update rule and with Adam or SGD, so these changes do not alter the network's solution.
+- Like the old layer (and LENS's default), the update averages *activations* over time:
+  a(t) = dt · σ(net) + (1 − dt) · a(t − 1). The units start at rest (activation 0.5) rather than at 0. The notebook
+  also explains the alternative, net-input averaging, which is used by PMSP and is available in the CONNECT library.
+- Training uses Adam with learning rate 0.01 for 3000 epochs rather than SGD with learning rate 10, which is less
+  dependable across random seeds.
+- A check over 5 seeds each found the same time course of hidden-state grouping (first letter, then vowel, then last
+  letter) with either averaging rule and with Adam or SGD.
