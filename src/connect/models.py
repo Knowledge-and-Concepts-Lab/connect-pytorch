@@ -47,9 +47,9 @@ def hub_and_spokes(spokes: dict[str, int], hub: int = 64, dt: float = 0.1, hub_r
                    hub_name: str = "hub") -> Network:
     """A hub-and-spokes model of semantic memory (Rogers et al., 2004; Lambon Ralph et al., 2017).
 
-    Each spoke is a group of units for one kind of information (e.g. visual features, names, functions). Every spoke
-    is connected in both directions with a shared hub group, and the hub is connected to itself; spokes are not
-    connected to each other, so all information passes through the hub. All units are logistic and average their
+    Each spoke is a group of units for one kind of information (e.g. visual features, names, verbal descriptors).
+    Every spoke is connected in both directions with a shared hub group, and the hub is connected to itself; spokes are
+    not connected to each other, so all information passes through the hub. All units are logistic and average their
     activation over time (CONNECT's default).
 
     Args:

@@ -42,8 +42,8 @@ There was no TensorFlow version of this tutorial. Notes:
 
 ## `hub_and_spokes.ipynb`: a hub-and-spokes model of semantic memory
 
-Builds a hub-and-spokes network (Rogers et al., 2004) with `connect.models.hub_and_spokes`: visual, function and name
-spokes, each connected both ways with a 32-unit hub, and the hub with itself. Sixteen made-up items form a hierarchy
+Builds a hub-and-spokes network (Rogers et al., 2004) with `connect.models.hub_and_spokes`: visual,
+verbal-descriptor and name spokes, each connected both ways with a 32-unit hub, and the hub with itself. Sixteen made-up items form a hierarchy
 (2 domains × 2 categories × 4 items), and each spoke has features at all three levels. Each trial presents an item
 through one spoke, clamped for 8 ticks and then released (NaN inputs); from tick 11 every spoke must show the item's
 complete pattern. When an item is presented by name, only the specific name units are clamped, so the network must

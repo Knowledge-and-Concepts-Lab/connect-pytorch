@@ -2,9 +2,9 @@
 
 Damages the two fully recurrent networks of tutorial (e).
 
-- **Part 1: the hub-and-spokes model** (16 items, visual, function and name spokes, trained as in (e)).
+- **Part 1: the hub-and-spokes model** (16 items, visual, verbal-descriptor and name spokes, trained as in (e)).
   - Removing hub units gives semantic dementia in every modality at once: specific names are lost before basic and
-    general names, whether the item is seen or described by its function, and item-level features are lost first
+    general names, whether the item is seen or described in words, and item-level features are lost first
     when the network "draws" an item from its name.
   - Noise on the hub's incoming weights slows naming before it makes it wrong (the specific names the network still
     gets right arrive later), and the errors are mostly other members of the same category, or the basic name only.
