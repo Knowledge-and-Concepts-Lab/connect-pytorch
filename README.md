@@ -11,8 +11,8 @@ CONNECT is for researchers and students who want to:
 - work through a tutorial series, from feed-forward networks to damage in recurrent attractor networks.
 
 > **Status:** early development. The core `Network`, the losses, damage (`connect.damage`), the PMSP and
-> hub-and-spokes models and the PMSP materials are in place. Tutorials (0) and (a)–(e) are drafted; (f) and (g),
-> on damage, are next.
+> hub-and-spokes models and the PMSP materials are in place. Tutorials (0) and (a)–(f) are drafted; (g), damage in
+> a recurrent model, is next.
 
 ## Tutorials
 
@@ -24,7 +24,7 @@ CONNECT is for researchers and students who want to:
 | (c) | Deep convolutional networks for image classification | [draft](tutorials/c-dcnn/) |
 | (d) | Continuous-time recurrence: spelling words over time | [draft](tutorials/d-continuous-time/) |
 | (e) | Fully recurrent continuous-time models: PMSP and hub-and-spokes; introduces the CONNECT library | [draft](tutorials/e-fully-recurrent/) |
-| (f) | Damage in a feed-forward model | planned |
+| (f) | Damage in a feed-forward model: the Rumelhart network and semantic dementia | [draft](tutorials/f-damage-feed-forward/) |
 | (g) | Damage in a recurrent model | planned |
 
 Each tutorial is a Jupyter notebook that runs in Google Colab, with a "try it yourself" version that leaves the code

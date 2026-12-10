@@ -37,3 +37,5 @@ reference only: do not port its code.
   to be learned; the frequency × regularity interaction only appears once they are, so recheck it after any change.
   Tutorial (e) `hub_and_spokes.ipynb` takes about a minute; its progressive-differentiation plot and the
   general-before-specific naming order are the points of the notebook, so recheck them after any change.
+  Tutorial (f) `rumelhart_damage.ipynb` trains the network of (a) (seed 1, 10,000 Adam epochs) and must keep the same
+  data, class and training as (a); if (a) changes, change (f) to match.
