@@ -50,6 +50,9 @@ class Projection(nn.Module):
 
     `weight` has shape (receiver size, sender size), as in `nn.Linear`. An optional 0/1 `mask` of the same shape says
     which connections exist; masked-out connections have no effect and receive no gradient.
+
+    `lesions` holds the damage currently applied to the projection (see `connect.damage`): functions that change the
+    weights each time they are used, leaving `weight` itself untouched.
     """
 
     def __init__(self, sender: str, receiver: str, n_in: int, n_out: int, mask=None, init=None, trainable=True):
@@ -64,9 +67,14 @@ class Projection(nn.Module):
             self.register_buffer("mask", mask)
         else:
             self.mask = None
+        self.lesions: list = []
 
     def effective_weight(self) -> torch.Tensor:
-        return self.weight if self.mask is None else self.weight * self.mask
+        """The weights as used: after any damage, and with masked-out connections set to 0."""
+        weight = self.weight
+        for lesion in self.lesions:
+            weight = lesion(weight)
+        return weight if self.mask is None else weight * self.mask
 
     def forward(self, sender_activation: torch.Tensor) -> torch.Tensor:
         return sender_activation @ self.effective_weight().T
@@ -74,7 +82,8 @@ class Projection(nn.Module):
     def extra_repr(self) -> str:
         n_out, n_in = self.weight.shape
         masked = "" if self.mask is None else f", {int(self.mask.sum())} of {n_out * n_in} connections"
-        return f"{self.sender} ({n_in}) -> {self.receiver} ({n_out}){masked}"
+        damaged = f", {len(self.lesions)} lesion(s)" if self.lesions else ""
+        return f"{self.sender} ({n_in}) -> {self.receiver} ({n_out}){masked}{damaged}"
 
 
 def _initialise(weight: torch.Tensor, init) -> None:
@@ -147,6 +156,8 @@ class Network(nn.Module):
         self.groups: dict[str, Group] = {}
         self.biases = nn.ParameterDict()
         self.projections = nn.ModuleDict()
+        self.unit_masks: dict[str, list[torch.Tensor]] = {}  # removed units, per group (see connect.damage)
+        self.lesions: list = []                              # the damage currently applied, oldest first
 
     # ---------------------------------------------------------------------------------------------------- building
 
@@ -262,6 +273,8 @@ class Network(nn.Module):
                 else:
                     state[g.name] = torch.full((batch, g.size), float(g.initial), device=device, dtype=dtype)
                 act[g.name] = state[g.name]
+        alive = self._alive(device, dtype)  # {group: 0/1 per unit} for groups with removed units
+        self._silence(alive, act, state, self.groups)
 
         history = {name: [] for name in self.groups}
         net_history = {name: [] for name in self.groups} if record_net else None
@@ -272,6 +285,8 @@ class Network(nn.Module):
             source = dict(act)
             for g, v in clamp_t.items():
                 source[g] = torch.where(torch.isnan(v), act[g], v)
+                if g in alive:  # a removed unit stays silent even when clamped
+                    source[g] = source[g] * alive[g]
             # 2. the dynamic (non-instant) groups
             if update == "sync":
                 nets = {g.name: self._net_input(g, source, soft, t, generator) for g in dynamic}
@@ -280,17 +295,19 @@ class Network(nn.Module):
                     if record_net:
                         net_history[g.name].append(nets[g.name])
             else:
-                self._async_tick(dynamic, source, state, act, soft, t, clamp_t, generator, net_history)
+                self._async_tick(dynamic, source, state, act, soft, t, clamp_t, generator, net_history, alive)
             for g, v in clamp_t.items():
                 if not self.groups[g].instant:
                     act[g] = torch.where(torch.isnan(v), act[g], v)
                     state[g] = act[g] if self.groups[g].integrate == "activation" else state[g]
+            self._silence(alive, act, state, [g.name for g in dynamic])
             # 3. instant groups, from this tick's activations
             for g in order:
                 net = self._net_input(g, act, soft, t, generator)
                 act[g.name] = state[g.name] = g.f(net)
                 if g.name in clamp_t:
                     act[g.name] = torch.where(torch.isnan(clamp_t[g.name]), act[g.name], clamp_t[g.name])
+                self._silence(alive, act, state, [g.name])
                 if record_net:
                     net_history[g.name].append(net)
             for name in self.groups:
@@ -299,6 +316,24 @@ class Network(nn.Module):
         activations = {name: torch.stack(h, dim=1) for name, h in history.items()}
         nets = {name: torch.stack(h, dim=1) for name, h in net_history.items() if h} if record_net else None
         return Trace(activations, nets)
+
+    def _alive(self, device, dtype) -> dict[str, torch.Tensor]:
+        alive = {}
+        for name, masks in self.unit_masks.items():
+            if masks:
+                m = torch.ones(self.groups[name].size, device=device, dtype=dtype)
+                for mask in masks:
+                    m = m * mask.to(device=device, dtype=dtype)
+                alive[name] = m
+        return alive
+
+    def _silence(self, alive: dict, act: dict, state: dict, names) -> None:
+        """Hold removed units at 0."""
+        for name in names:
+            if name in alive:
+                act[name] = act[name] * alive[name]
+                if self.groups[name].integrate == "activation" or self.groups[name].instant:
+                    state[name] = act[name]
 
     def _net_input(self, g: Group, source: dict, soft: dict, t: int, generator) -> torch.Tensor:
         batch = next(iter(source.values())).shape[0]
@@ -321,7 +356,7 @@ class Network(nn.Module):
         new = dt * g.f(net) + (1 - dt) * previous
         return new, new
 
-    def _async_tick(self, dynamic, source, state, act, soft, t, clamp_t, generator, net_history):
+    def _async_tick(self, dynamic, source, state, act, soft, t, clamp_t, generator, net_history, alive):
         """Update the units of the dynamic groups one at a time, in a random order, each from the latest activations."""
         for g in dynamic:
             if g.activation == "softmax":
@@ -333,7 +368,9 @@ class Network(nn.Module):
         nets_this_tick = {g.name: [None] * g.size for g in dynamic}
         for k in torch.randperm(len(units), generator=generator).tolist():
             g, i = units[k]
-            net =sum((torch.stack(cols[p.sender], dim=1) @ p.effective_weight()[i] for p in self.incoming(g.name)),
+            if g.name in alive and alive[g.name][i] == 0:
+                continue  # a removed unit stays at 0
+            net = sum((torch.stack(cols[p.sender], dim=1) @ p.effective_weight()[i] for p in self.incoming(g.name)),
                       torch.zeros(()))
             if g.bias:
                 net = net + self.biases[g.name][i]

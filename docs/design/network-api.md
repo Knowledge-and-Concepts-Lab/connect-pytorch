@@ -154,19 +154,30 @@ damage lasts only for that block:
 
 ```python
 lesion = connect.damage.remove_units(net, 'hub', proportion=0.3)          # silence 30% of the hub units
+lesion = connect.damage.remove_units(net, 'hub', units=[0, 5])            # or particular units (or number=)
 lesion = connect.damage.remove_connections(net, 'hidden->phonology', proportion=0.5)
-lesion = connect.damage.weight_noise(net, sd=0.2, projections=['hub->visual'])
+lesion = connect.damage.weight_noise(net, sd=0.2, projections=['hub->visual'], seed=1)
 lesion = connect.damage.scale_weights(net, 0.5, projections=['hub->visual'])
 lesion.undo()
+connect.damage.undo_all(net)                   # net.lesions lists the damage currently applied
 
 with connect.damage.remove_units(net, 'hub', proportion=0.3):
     trace = net(inputs=..., ticks=30)          # damaged here; restored afterwards
 ```
 
-Damage is applied with masks (PyTorch's `parametrize`) rather than by overwriting weights. Removed units and
-connections therefore stay removed if the damaged network is retrained, which is what relearning and recovery
-simulations need, and `undo` always restores the original network exactly. Which units or connections are removed is
-drawn once, when the lesion is made, from a generator you can seed, so a lesion can be reproduced.
+A removed unit is held at activation 0 on every tick, even in a clamped group, so it sends nothing. Removed connections
+are set to 0. `projections=None` means every projection. `lesion.details` records what was drawn: the removed units,
+a 0/1 tensor of kept connections per projection, or the noise added to each projection.
+
+Damage never overwrites weights: each projection keeps a list of the lesions applied to it, and applies them each time
+its weights are used (the network does the same for removed units). Removed units and connections therefore stay
+removed if the damaged network is retrained, and get no gradient, which is what relearning and recovery simulations
+need; lesions can be stacked and undone in any order; `undo` restores the original network exactly; and `state_dict`
+always holds the undamaged weights. (The first plan used PyTorch's `parametrize`, but that renames the weights in the
+`state_dict` while a lesion is on and can only remove all of a weight's parametrizations at once.) Which units or
+connections are removed, and the noise, are drawn once, when the lesion is made; `seed=` (an integer or a
+`torch.Generator`) makes a lesion reproducible. A second lesion of the same kind chooses only among the units or
+connections still present, so damage can be made progressively worse.
 
 For the usual experiment, damaging the network at several severities, several times each, and measuring performance:
 
@@ -177,7 +188,9 @@ results = connect.damage.sweep(net,
                                repeats=10,
                                measure=lambda net: accuracy(net, test_items),
                                seed=0)
-# results: a table (pandas DataFrame) with one row per level and repeat
+# results: a table (pandas DataFrame) with columns level, repeat and the measure (or one column per key, if measure
+# returns a dict), one row per level and repeat. Each repeat runs with its own seed for PyTorch's random number
+# generator, so the sweep is reproducible and the random state outside it is left unchanged.
 ```
 
 ## Ready-made models

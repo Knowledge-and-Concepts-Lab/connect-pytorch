@@ -10,8 +10,9 @@ CONNECT is for researchers and students who want to:
   noise, all reversible and reproducible;
 - work through a tutorial series, from feed-forward networks to damage in recurrent attractor networks.
 
-> **Status:** early development. The core `Network`, the losses, the PMSP and hub-and-spokes models and the PMSP
-> materials are in place; damage functions are next. Tutorials (0) and (a)–(e) are drafted.
+> **Status:** early development. The core `Network`, the losses, damage (`connect.damage`), the PMSP and
+> hub-and-spokes models and the PMSP materials are in place. Tutorials (0) and (a)–(e) are drafted; (f) and (g),
+> on damage, are next.
 
 ## Tutorials
 
