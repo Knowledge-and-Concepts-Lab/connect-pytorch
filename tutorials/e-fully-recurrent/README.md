@@ -40,6 +40,31 @@ There was no TensorFlow version of this tutorial. Notes:
 - The made-up language gave the same pattern of settling times with seeds 1 and 2 (and with a low-frequency weight of
   0.4); with only 600 epochs the low-frequency exceptions are not yet learned and the interaction does not appear.
 
-## `hub_and_spokes.ipynb`
+## `hub_and_spokes.ipynb`: a hub-and-spokes model of semantic memory
 
-Planned.
+Builds a hub-and-spokes network (Rogers et al., 2004) with `connect.models.hub_and_spokes`: visual, function and name
+spokes, each connected both ways with a 32-unit hub, and the hub with itself. Sixteen made-up items form a hierarchy
+(2 domains × 2 categories × 4 items), and each spoke has features at all three levels. Each trial presents an item
+through one spoke, clamped for 8 ticks and then released (NaN inputs); from tick 11 every spoke must show the item's
+complete pattern. When an item is presented by name, only the specific name units are clamped, so the network must
+produce the general and basic names itself.
+
+- The network completes every item from every spoke by epoch 700 (about 45 seconds).
+- Presented with a picture, it produces general names first, then basic, then specific names (mean times to reach
+  0.8: 1.20, 1.45, 2.26). The notebook notes that people show a basic-level advantage, which Rogers et al. obtained by
+  making basic names more frequent; this item set has no such differences.
+- The hub's similarity structure mirrors the hierarchy, and it **differentiates progressively** during training:
+  domains by about epoch 50, categories by about 200, items from about 400 on, with plateaus in between (Rogers &
+  McClelland, 2004).
+- A new bird (bird and animal features only) is named *animal* and *bird* while it is in view; after the input is
+  released it may drift into a trained bird's attractor (*robin* in this run).
+
+| File | What it is |
+| --- | --- |
+| `hub_and_spokes.ipynb` | The complete notebook, with results |
+| `hub_and_spokes_exercise.ipynb` | The "try it yourself" version: the trials, training and the differentiation analysis are left for you to write |
+
+Notes: this replaces the Rogers et al. (2004) patterns, which were never bundled with the old package, with a small
+made-up set. Over seeds 1–3, with a learning rate of 0.03, progressive differentiation and the general-before-specific
+naming order appeared every time; seed 3 had 2 of 16 items not yet fully correct after 1,000 epochs (a learning rate of
+0.05 gets every item right sooner).

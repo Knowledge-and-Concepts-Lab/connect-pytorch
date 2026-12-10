@@ -35,3 +35,5 @@ reference only: do not port its code.
   `connect.datasets.load_pmsp()` (cached in `~/.cache/connect`). Never commit those files: they are Plaut's, and the copyright notice on
   his paper pages says his works may not be reposted without permission. Its made-up language needs about 2,000 epochs for the low-frequency exceptions
   to be learned; the frequency × regularity interaction only appears once they are, so recheck it after any change.
+  Tutorial (e) `hub_and_spokes.ipynb` takes about a minute; its progressive-differentiation plot and the
+  general-before-specific naming order are the points of the notebook, so recheck them after any change.

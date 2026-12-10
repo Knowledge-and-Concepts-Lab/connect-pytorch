@@ -10,8 +10,8 @@ CONNECT is for researchers and students who want to:
   noise, all reversible and reproducible;
 - work through a tutorial series, from feed-forward networks to damage in recurrent attractor networks.
 
-> **Status:** early development. The core `Network`, the losses, the PMSP model and the PMSP materials are in place;
-> damage functions and the hub-and-spokes model are next. Tutorials (0) and (a)–(d) are drafted; (e) is in progress.
+> **Status:** early development. The core `Network`, the losses, the PMSP and hub-and-spokes models and the PMSP
+> materials are in place; damage functions are next. Tutorials (0) and (a)–(e) are drafted.
 
 ## Tutorials
 
@@ -22,7 +22,7 @@ CONNECT is for researchers and students who want to:
 | (b) | Simple recurrent networks: the n-back task | [draft](tutorials/b-simple-recurrent/) |
 | (c) | Deep convolutional networks for image classification | [draft](tutorials/c-dcnn/) |
 | (d) | Continuous-time recurrence: spelling words over time | [draft](tutorials/d-continuous-time/) |
-| (e) | Fully recurrent continuous-time models: PMSP (draft) and hub-and-spokes (planned); introduces the CONNECT library | [draft](tutorials/e-fully-recurrent/) |
+| (e) | Fully recurrent continuous-time models: PMSP and hub-and-spokes; introduces the CONNECT library | [draft](tutorials/e-fully-recurrent/) |
 | (f) | Damage in a feed-forward model | planned |
 | (g) | Damage in a recurrent model | planned |
 

@@ -8,7 +8,7 @@ from typing import Optional
 
 from .network import Network
 
-__all__ = ["pmsp"]
+__all__ = ["pmsp", "hub_and_spokes"]
 
 
 def pmsp(hidden: int = 100, dt: float = 0.2, cleanup: Optional[int] = None, initial: float = 0.2,
@@ -40,4 +40,32 @@ def pmsp(hidden: int = 100, dt: float = 0.2, cleanup: Optional[int] = None, init
     if cleanup:
         net.add_group("cleanup", cleanup, integrate="net", initial=start)
         net.connect("phonology", "cleanup", bidirectional=True)
+    return net
+
+
+def hub_and_spokes(spokes: dict[str, int], hub: int = 64, dt: float = 0.1, hub_recurrent: bool = True,
+                   hub_name: str = "hub") -> Network:
+    """A hub-and-spokes model of semantic memory (Rogers et al., 2004; Lambon Ralph et al., 2017).
+
+    Each spoke is a group of units for one kind of information (e.g. visual features, names, functions). Every spoke
+    is connected in both directions with a shared hub group, and the hub is connected to itself; spokes are not
+    connected to each other, so all information passes through the hub. All units are logistic and average their
+    activation over time (CONNECT's default).
+
+    Args:
+        spokes: the name and number of units of each spoke, e.g. {'visual': 50, 'name': 22}.
+        hub: the number of hub units.
+        dt: the time step.
+        hub_recurrent: whether the hub is connected to itself.
+        hub_name: the name of the hub group.
+    """
+    if hub_name in spokes:
+        raise ValueError(f"a spoke cannot have the hub's name {hub_name!r}")
+    net = Network(dt=dt)
+    net.add_group(hub_name, hub)
+    for name, size in spokes.items():
+        net.add_group(name, size)
+        net.connect(name, hub_name, bidirectional=True)
+    if hub_recurrent:
+        net.connect(hub_name, hub_name)
     return net

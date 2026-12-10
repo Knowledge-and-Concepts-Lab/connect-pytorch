@@ -85,3 +85,26 @@ def test_load_pmsp():
     for ws in (d.words, d.taraban, d.glushko, d.besner, d.surface):  # the unit coding gives back every pronunciation
         assert d.pronounce(ws.phonology) == ws.pronunciations
     assert d.words.words[:3] == ['ace', 'ache', 'act']
+
+
+# ------------------------------------------------------------------ hub and spokes
+
+def test_hub_and_spokes_structure():
+    net = connect.models.hub_and_spokes({'visual': 5, 'name': 3}, hub=4)
+    assert {name: g.size for name, g in net.groups.items()} == {'hub': 4, 'visual': 5, 'name': 3}
+    assert set(net.projections) == {'visual->hub', 'hub->visual', 'name->hub', 'hub->name', 'hub->hub'}
+    assert all(g.integrate == 'activation' for g in net.groups.values())
+    net = connect.models.hub_and_spokes({'visual': 5}, hub=4, hub_recurrent=False)
+    assert 'hub->hub' not in net.projections
+    with pytest.raises(ValueError, match="hub's name"):
+        connect.models.hub_and_spokes({'hub': 3})
+
+
+def test_hub_and_spokes_clamp_then_release():
+    # a spoke clamped for the first ticks and then released (NaN) runs freely afterwards
+    net = connect.models.hub_and_spokes({'visual': 2, 'name': 2}, hub=3)
+    clamp = torch.full((1, 6, 2), float('nan'))
+    clamp[:, :3] = 1.0
+    trace = net(inputs={'visual': clamp}, ticks=6)
+    assert torch.equal(trace['visual'][:, :3], torch.ones(1, 3, 2))
+    assert (trace['visual'][:, 3:] < 1).all()
