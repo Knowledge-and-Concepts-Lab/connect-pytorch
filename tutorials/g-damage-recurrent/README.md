@@ -18,6 +18,10 @@ Damages the two fully recurrent networks of tutorial (e).
     high-frequency ones, while regular words and nonwords are spared, and almost all errors are regularizations.
   - Removing semantics at different points in training gives milder (like patient MP) or more severe (like KT)
     surface dyslexia: the phonological pathway relies more on semantics the longer it trains.
+  - Without semantics, a few high-frequency *regular* words are misread too (*did* read like *died*, *stop* with the
+    vowel of *stow*). The notebook shows why: the semantic input grows with frequency, so the phonological pathway
+    leans on it most for common words, and consistent words come to show a reversed frequency effect over training;
+    the words that fail are those with close neighbours that have another vowel.
   - Adding noise to the phonological pathway with semantics intact gives phonological dyslexia: nonwords fail before
     words.
 
