@@ -186,8 +186,7 @@ def test_plain_model_weight_damage_and_exact_undo():
     # removed connections stay removed during training, and get no gradient
     optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
     model(ITEM, QUERY)['attributes'].sum().backward()
-    original = model.parametrizations.hidden.weight.original if hasattr(model, 'parametrizations') else \
-        model.hidden.parametrizations.weight.original
+    original = model.hidden.parametrizations.weight.original
     assert (original.grad[keep == 0] == 0).all()
     optimizer.step()
     assert (model.hidden.weight[keep == 0] == 0).all()
