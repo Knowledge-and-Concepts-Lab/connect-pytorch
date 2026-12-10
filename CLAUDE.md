@@ -7,7 +7,8 @@ reference only: do not port its code.
 - Design document: https://claude.ai/artifact/NYr2stDT8TDKUgZ44jEfNT (a Claude Doc; read it with the docs tools).
 - Distribution name `connect-pytorch`; import name `connect`; brand name CONNECT.
 - The step size is called `dt`, not `tau`. Updating is synchronous by default, with an `update="async"` option.
-- Tutorials (a)–(c) use plain PyTorch, not this library. The TensorFlow originals are in
+- Tutorials (a)–(d) use plain PyTorch, not this library; (d) writes the continuous-time loop out by hand and is the
+  reference behaviour for the library's `Network`. The library is introduced in (e) (decided 2026-12-09). The TensorFlow originals are in
   `C:\Github\lab-website\content\tutorials\tensorflow\`.
 - Environment: conda env `connect` (`environment.yml`; conda for Python, pip for packages, because conda's classic
   solver stalls on the full list). Interpreter: `C:\Users\ttrog\Anaconda3\envs\connect\python.exe`.

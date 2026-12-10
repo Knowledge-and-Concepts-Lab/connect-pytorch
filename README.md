@@ -21,7 +21,7 @@ CONNECT is for researchers and students who want to:
 | (a) | Feed-forward networks: the Rumelhart model of semantic cognition | [draft](tutorials/a-feed-forward/) |
 | (b) | Simple recurrent networks: the n-back task | [draft](tutorials/b-simple-recurrent/) |
 | (c) | Deep convolutional networks for image classification | [draft](tutorials/c-dcnn/) |
-| (d) | Continuous-time recurrence, first step | planned |
+| (d) | Continuous-time recurrence: spelling words over time | [draft](tutorials/d-continuous-time/) |
 | (e) | Fully recurrent continuous-time models: PMSP and hub-and-spokes | planned |
 | (f) | Damage in a feed-forward model | planned |
 | (g) | Damage in a recurrent model | planned |
