@@ -144,6 +144,8 @@ h3 { font-size: 1.15rem; margin: 1.6rem 0 .4rem; }
 .prose h2[id], .prose h3[id] { scroll-margin-top: 5.5rem; }
 .katex-display { overflow-x: auto; overflow-y: hidden; }
 
+.citation { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--violet); border-radius: 6px; padding: .8rem 1rem; }
+
 /* Footer */
 .site-footer { background: var(--ink); color: #d9dce5; margin-top: 3rem; padding: 2.8rem 0 1.5rem; font-size: .92rem; }
 .site-footer a { color: #fff; }

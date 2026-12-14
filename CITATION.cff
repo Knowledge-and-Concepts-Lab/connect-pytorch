@@ -1,0 +1,79 @@
+cff-version: 1.2.0
+message: >-
+  If you use CONNECT in published work, please cite it as below. If you use one of its ready-made models, please also
+  cite the paper that introduced the model (see "references").
+title: "CONNECT: Contemporary Neural Networks for Engaging Cognitive Theory"
+type: software
+authors:
+  - family-names: Rogers
+    given-names: Timothy T.
+    orcid: "https://orcid.org/0000-0001-6304-755X"
+    affiliation: "Institute of Cognitive Neuroscience, University College London"
+version: 0.0.1
+date-released: 2026-12-13
+license: MIT
+url: "https://knowledge-and-concepts-lab.github.io/connect-pytorch/"
+repository-code: "https://github.com/Knowledge-and-Concepts-Lab/connect-pytorch"
+abstract: >-
+  CONNECT is a PyTorch library and tutorial series for building neural network models of human cognition: networks
+  built from named groups of units, continuous-time and fully recurrent (attractor) dynamics, and simulated brain
+  damage. It is derived from connectionist, a TensorFlow toolbox developed by Jason Lo with Timothy T. Rogers.
+keywords:
+  - cognitive modelling
+  - neural networks
+  - connectionism
+  - parallel distributed processing
+  - recurrent neural networks
+  - neuropsychology
+  - PyTorch
+references:
+  - type: article
+    title: "Understanding normal and impaired word reading: Computational principles in quasi-regular domains"
+    authors:
+      - family-names: Plaut
+        given-names: David C.
+      - family-names: McClelland
+        given-names: James L.
+      - family-names: Seidenberg
+        given-names: Mark S.
+      - family-names: Patterson
+        given-names: Karalyn
+    journal: Psychological Review
+    volume: 103
+    issue: 1
+    start: 56
+    end: 115
+    year: 1996
+    doi: 10.1037/0033-295X.103.1.56
+  - type: article
+    title: "Structure and deterioration of semantic memory: A neuropsychological and computational investigation"
+    authors:
+      - family-names: Rogers
+        given-names: Timothy T.
+      - family-names: Lambon Ralph
+        given-names: Matthew A.
+      - family-names: Garrard
+        given-names: Peter
+      - family-names: Bozeat
+        given-names: Sasha
+      - family-names: McClelland
+        given-names: James L.
+      - family-names: Hodges
+        given-names: John R.
+      - family-names: Patterson
+        given-names: Karalyn
+    journal: Psychological Review
+    volume: 111
+    issue: 1
+    start: 205
+    end: 235
+    year: 2004
+    doi: 10.1037/0033-295X.111.1.205
+  - type: software
+    title: connectionist
+    authors:
+      - family-names: Lo
+        given-names: Jason
+      - family-names: Rogers
+        given-names: Timothy T.
+    repository-code: "https://github.com/JasonLo/connectionist"

@@ -54,6 +54,10 @@ and Patterson (1996), and a hub-and-spokes model of semantic memory (Rogers et a
 The early tutorials write everything out in plain PyTorch, so you can see how a network works step by step. The
 library enters in tutorial (e), once you know what it is doing for you.
 
+CONNECT is derived from [connectionist](https://github.com/JasonLo/connectionist), a TensorFlow toolbox for
+cognitive neural network models developed by Jason Lo with Tim Rogers. CONNECT is a rewrite in PyTorch rather than a
+port, but its approach to continuous-time networks comes from that earlier work.
+
 ## Quick start {#quick-start}
 
 ### Run the tutorials in your browser
@@ -151,3 +155,32 @@ restored 100%
 
 The tutorials explain each of these pieces in detail, starting with [the reading model in tutorial
 (e1)](tutorials/e1-pmsp-reading/).
+
+## How to cite {#cite}
+
+If you use CONNECT in published work, please cite it:
+
+<p class="citation">Rogers, T. T. (2026). <em>CONNECT: Contemporary Neural Networks for Engaging Cognitive
+Theory</em> (Version 0.0.1) [Computer software].
+<a href="https://github.com/Knowledge-and-Concepts-Lab/connect-pytorch">https://github.com/Knowledge-and-Concepts-Lab/connect-pytorch</a></p>
+
+```bibtex
+@software{Rogers_CONNECT_2026,
+  author  = {Rogers, Timothy T.},
+  title   = {{CONNECT}: Contemporary Neural Networks for Engaging Cognitive Theory},
+  year    = {2026},
+  version = {0.0.1},
+  url     = {https://github.com/Knowledge-and-Concepts-Lab/connect-pytorch}
+}
+```
+
+The repository's **Cite this repository** button on GitHub gives the same citation in other formats. If you use one
+of the ready-made models, please also cite the paper that introduced it:
+
+- the reading model, `connect.models.pmsp`: Plaut, D. C., McClelland, J. L., Seidenberg, M. S., & Patterson, K.
+  (1996). Understanding normal and impaired word reading: Computational principles in quasi-regular domains.
+  *Psychological Review, 103*(1), 56–115. [doi:10.1037/0033-295X.103.1.56](https://doi.org/10.1037/0033-295X.103.1.56)
+- the hub-and-spokes model, `connect.models.hub_and_spokes`: Rogers, T. T., Lambon Ralph, M. A., Garrard, P.,
+  Bozeat, S., McClelland, J. L., Hodges, J. R., & Patterson, K. (2004). Structure and deterioration of semantic
+  memory: A neuropsychological and computational investigation. *Psychological Review, 111*(1), 205–235.
+  [doi:10.1037/0033-295X.111.1.205](https://doi.org/10.1037/0033-295X.111.1.205)

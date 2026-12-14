@@ -48,10 +48,34 @@ python tools/execute_notebooks.py tutorials/a-feed-forward/rumelhart_network.ipy
 python tools/make_exercises.py tutorials/a-feed-forward/rumelhart_network.ipynb
 ```
 
-## Background
+## How to cite
 
-CONNECT succeeds the TensorFlow [connectionist](https://pypi.org/project/connectionist/) package and the lab's
-TensorFlow tutorials. It is a rewrite in PyTorch, not a port.
+If you use CONNECT in published work, please cite it:
+
+> Rogers, T. T. (2026). *CONNECT: Contemporary Neural Networks for Engaging Cognitive Theory* (Version 0.0.1)
+> [Computer software]. https://github.com/Knowledge-and-Concepts-Lab/connect-pytorch
+
+```bibtex
+@software{Rogers_CONNECT_2026,
+  author  = {Rogers, Timothy T.},
+  title   = {{CONNECT}: Contemporary Neural Networks for Engaging Cognitive Theory},
+  year    = {2026},
+  version = {0.0.1},
+  url     = {https://github.com/Knowledge-and-Concepts-Lab/connect-pytorch}
+}
+```
+
+The same information is in [CITATION.cff](CITATION.cff); GitHub's **Cite this repository** button (on the repository
+page) gives it in APA and BibTeX. If you use one of the ready-made models, please also cite the paper that introduced
+it: Plaut, McClelland, Seidenberg and Patterson (1996) for `connect.models.pmsp`, and Rogers et al. (2004) for
+`connect.models.hub_and_spokes`.
+
+## Acknowledgements
+
+CONNECT is derived from [connectionist](https://github.com/JasonLo/connectionist), a TensorFlow toolbox for
+cognitive neural network models developed by Jason Lo with Tim Rogers, and from the lab's TensorFlow tutorials built
+on it. CONNECT is a rewrite in PyTorch rather than a port, but its approach to continuous-time networks comes from
+that earlier work.
 
 ## License
 
