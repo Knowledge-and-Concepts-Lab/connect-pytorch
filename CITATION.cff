@@ -10,7 +10,15 @@ authors:
     orcid: "https://orcid.org/0000-0001-6304-755X"
     affiliation: "Institute of Cognitive Neuroscience, University College London"
 version: 0.0.1
-date-released: 2026-12-13
+date-released: 2026-12-14
+doi: 10.5281/zenodo.25201097
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25201097
+    description: All versions of CONNECT (resolves to the latest version)
+  - type: doi
+    value: 10.5281/zenodo.25201098
+    description: CONNECT version 0.0.1
 license: MIT
 url: "https://knowledge-and-concepts-lab.github.io/connect-pytorch/"
 repository-code: "https://github.com/Knowledge-and-Concepts-Lab/connect-pytorch"

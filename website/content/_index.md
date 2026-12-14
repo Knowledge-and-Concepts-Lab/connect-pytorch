@@ -161,20 +161,24 @@ The tutorials explain each of these pieces in detail, starting with [the reading
 If you use CONNECT in published work, please cite it:
 
 <p class="citation">Rogers, T. T. (2026). <em>CONNECT: Contemporary Neural Networks for Engaging Cognitive
-Theory</em> (Version 0.0.1) [Computer software].
-<a href="https://github.com/Knowledge-and-Concepts-Lab/connect-pytorch">https://github.com/Knowledge-and-Concepts-Lab/connect-pytorch</a></p>
+Theory</em> (Version 0.0.1) [Computer software]. Zenodo.
+<a href="https://doi.org/10.5281/zenodo.25201097">https://doi.org/10.5281/zenodo.25201097</a></p>
 
 ```bibtex
 @software{Rogers_CONNECT_2026,
-  author  = {Rogers, Timothy T.},
-  title   = {{CONNECT}: Contemporary Neural Networks for Engaging Cognitive Theory},
-  year    = {2026},
-  version = {0.0.1},
-  url     = {https://github.com/Knowledge-and-Concepts-Lab/connect-pytorch}
+  author    = {Rogers, Timothy T.},
+  title     = {{CONNECT}: Contemporary Neural Networks for Engaging Cognitive Theory},
+  year      = {2026},
+  version   = {0.0.1},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25201097},
+  url       = {https://doi.org/10.5281/zenodo.25201097}
 }
 ```
 
-The repository's **Cite this repository** button on GitHub gives the same citation in other formats. If you use one
+This DOI always points to the latest version of CONNECT. Each release also has its own DOI, listed on the
+[Zenodo record](https://doi.org/10.5281/zenodo.25201097), if you want to cite the exact version you used. The repository's **Cite this
+repository** button on GitHub gives the citation in other formats. If you use one
 of the ready-made models, please also cite the paper that introduced it:
 
 - the reading model, `connect.models.pmsp`: Plaut, D. C., McClelland, J. L., Seidenberg, M. S., & Patterson, K.

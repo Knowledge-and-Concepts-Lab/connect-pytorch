@@ -1,5 +1,7 @@
 # CONNECT
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25201097.svg)](https://doi.org/10.5281/zenodo.25201097)
+
 **Contemporary Neural Networks for Engaging Cognitive Theory**: tools and tutorials for building
 neural network models of cognition in PyTorch.
 
@@ -53,19 +55,23 @@ python tools/make_exercises.py tutorials/a-feed-forward/rumelhart_network.ipynb
 If you use CONNECT in published work, please cite it:
 
 > Rogers, T. T. (2026). *CONNECT: Contemporary Neural Networks for Engaging Cognitive Theory* (Version 0.0.1)
-> [Computer software]. https://github.com/Knowledge-and-Concepts-Lab/connect-pytorch
+> [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25201097
 
 ```bibtex
 @software{Rogers_CONNECT_2026,
-  author  = {Rogers, Timothy T.},
-  title   = {{CONNECT}: Contemporary Neural Networks for Engaging Cognitive Theory},
-  year    = {2026},
-  version = {0.0.1},
-  url     = {https://github.com/Knowledge-and-Concepts-Lab/connect-pytorch}
+  author    = {Rogers, Timothy T.},
+  title     = {{CONNECT}: Contemporary Neural Networks for Engaging Cognitive Theory},
+  year      = {2026},
+  version   = {0.0.1},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25201097},
+  url       = {https://doi.org/10.5281/zenodo.25201097}
 }
 ```
 
-The same information is in [CITATION.cff](CITATION.cff); GitHub's **Cite this repository** button (on the repository
+This DOI always points to the latest version; each release also has its own DOI, listed on the
+[Zenodo record](https://doi.org/10.5281/zenodo.25201097), for citing the exact version you used. The same information is in
+[CITATION.cff](CITATION.cff); GitHub's **Cite this repository** button (on the repository
 page) gives it in APA and BibTeX. If you use one of the ready-made models, please also cite the paper that introduced
 it: Plaut, McClelland, Seidenberg and Patterson (1996) for `connect.models.pmsp`, and Rogers et al. (2004) for
 `connect.models.hub_and_spokes`.
