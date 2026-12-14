@@ -1,0 +1,109 @@
+{{- /*
+  Renders a tutorial notebook (front matter: notebook, a path inside the repository's tutorials folder, which is
+  mounted at assets/tutorials) as HTML, preceded by a box of links: Open in Colab, the "try it yourself" version
+  (<name>_exercise.ipynb, if it exists), downloads, and any extra notebooks or files (front matter: extras).
+  Figures saved in the notebook, and images attached to its text cells, are written out as PNG files next to the page.
+*/ -}}
+{{- $p := . -}}
+{{- with .Params.notebook -}}
+{{- $path := . -}}
+{{- $nbres := resources.Get (printf "tutorials/%s" $path) -}}
+{{- if not $nbres }}{{ errorf "notebook %q not found (for %s)" $path $p.File.Path }}{{ end -}}
+{{- $exPath := replace $path ".ipynb" "_exercise.ipynb" -}}
+{{- $exres := resources.Get (printf "tutorials/%s" $exPath) -}}
+{{- $figdir := strings.TrimPrefix "/" $p.Path -}}
+
+<aside class="nb-actions">
+  <div class="nb-actions-main">
+    <a class="btn" href="{{ partial "colab-url.html" $path }}">Open in Colab</a>
+    {{- with $exres }}
+    <a class="btn ghost" href="{{ partial "colab-url.html" $exPath }}">Try it yourself in Colab</a>
+    {{- end }}
+  </div>
+  <ul class="nb-actions-list">
+    <li><strong>Open in Colab</strong> runs the complete notebook, with all of its code, in your browser.
+      {{- with $exres }} <strong>Try it yourself</strong> keeps the explanations but leaves key pieces of code for you to write.{{ end }}</li>
+    <li>Download: <a href="{{ $nbres.RelPermalink }}" download>complete notebook</a>
+      {{- with $exres }} · <a href="{{ .RelPermalink }}" download>try-it-yourself version</a>{{ end }} (.ipynb)</li>
+    {{- range $p.Params.extras }}{{ $x := . }}{{ with resources.Get (printf "tutorials/%s" .file) }}
+    <li>{{ $x.label | markdownify }}: {{ if $x.colab }}<a href="{{ partial "colab-url.html" $x.file }}">open in Colab</a> · {{ end }}<a href="{{ .RelPermalink }}" download>download</a></li>
+    {{- end }}{{ end }}
+  </ul>
+</aside>
+
+{{- $nb := $nbres.Content | transform.Unmarshal -}}
+<div class="notebook prose">
+{{- range $ci, $cell := $nb.cells -}}
+  {{- $src := $cell.source -}}
+  {{- if reflect.IsSlice $src }}{{ $src = delimit $src "" }}{{ end -}}
+  {{- if eq $cell.cell_type "markdown" -}}
+    {{- /* The page title replaces the notebook's own title line. */ -}}
+    {{- if eq $ci 0 }}{{ $src = replaceRE `^\s*#[^\n]*\n?` "" $src }}{{ end -}}
+    {{- /* Images attached to the cell ("attachment:name.png") become files next to the page. */ -}}
+    {{- range $name, $att := $cell.attachments -}}
+      {{- with index $att "image/png" -}}
+        {{- $b := . }}{{ if reflect.IsSlice $b }}{{ $b = delimit $b "" }}{{ end -}}
+        {{- $img := resources.FromString (printf "%s/%s" $figdir $name) (base64Decode (replace $b "\n" "")) -}}
+        {{- $src = replace $src (printf "attachment:%s" $name) $img.RelPermalink -}}
+      {{- end -}}
+    {{- end -}}
+    {{- /* Images embedded in the text as data: URLs become files too (templates refuse data: URLs in src). */ -}}
+    {{- range $ei, $m := findRESubmatch `\]\((data:image/(png|jpeg|jpg|gif);base64,([A-Za-z0-9+/=\s]+))\)` $src -}}
+      {{- $ext := cond (eq (index $m 2) "jpeg") "jpg" (index $m 2) -}}
+      {{- $img := resources.FromString (printf "%s/image-%d-%d.%s" $figdir $ci $ei $ext) (base64Decode (replaceRE `\s` "" (index $m 3))) -}}
+      {{- $src = replace $src (index $m 1) $img.RelPermalink -}}
+    {{- end -}}
+    {{- if trim $src " \n\r\t" -}}
+      {{- $h := $p.RenderString (dict "display" "block") $src -}}
+      {{- $h = replace (replace $h "<h1" "<h2") "</h1>" "</h2>" }}
+  <div class="nb-md">{{ $h | safeHTML }}</div>
+    {{- end -}}
+  {{- else if eq $cell.cell_type "code" -}}
+    {{- if trim $src " \n\r\t" }}
+  <div class="nb-in">{{ transform.Highlight $src "python" "style=github" }}</div>
+    {{- end -}}
+    {{- range $oi, $o := $cell.outputs -}}
+      {{- $text := "" -}}
+      {{- $img := "" -}}
+      {{- $html := "" -}}
+      {{- if eq $o.output_type "stream" -}}
+        {{- /* stderr is warnings and download progress: leave it out. */ -}}
+        {{- if eq $o.name "stdout" }}{{ $text = $o.text }}{{ end -}}
+      {{- else if in (slice "execute_result" "display_data") $o.output_type -}}
+        {{- with index $o.data "image/png" -}}
+          {{- $b := . }}{{ if reflect.IsSlice $b }}{{ $b = delimit $b "" }}{{ end -}}
+          {{- $img = resources.FromString (printf "%s/fig-%d-%d.png" $figdir $ci $oi) (base64Decode (replace $b "\n" "")) -}}
+        {{- else -}}
+          {{- with index $o.data "text/html" -}}
+            {{- $html = . }}{{ if reflect.IsSlice $html }}{{ $html = delimit $html "" }}{{ end -}}
+          {{- else -}}
+            {{- with index $o.data "text/plain" }}{{ $text = . }}{{ end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if reflect.IsSlice $text }}{{ $text = delimit $text "" }}{{ end -}}
+      {{- if $img }}
+  <figure class="nb-fig"><img src="{{ $img.RelPermalink }}" alt="Output of the code above" loading="lazy"></figure>
+      {{- else if $html }}
+  <div class="nb-html">{{ $html | safeHTML }}</div>
+      {{- else if $text -}}
+        {{- /* Tidy terminal output: drop colour codes and backspaces, keep only the last state of progress-bar lines. */ -}}
+        {{- $text = replace $text "\r\n" "\n" -}}
+        {{- $text = replaceRE "\x1b\\[[0-9;]*[A-Za-z]" "" $text -}}
+        {{- $text = replaceRE "[\x08]" "" $text -}}
+        {{- $text = replaceRE "(?m)^[^\n]*\r" "" $text -}}
+        {{- $text = trim $text "\n" -}}
+        {{- /* Skip bare object reprs such as <matplotlib.image.AxesImage at 0x7f...>. */ -}}
+        {{- if not (findRE `^(\[?<[^\n]* at 0x[0-9a-f]+>\]?|Text\([^\n]*\))$` $text) -}}
+          {{- $lines := split $text "\n" -}}
+          {{- if gt (len $lines) 30 -}}
+            {{- $text = printf "%s\n… (%d lines omitted) …\n%s" (delimit (first 12 $lines) "\n") (sub (len $lines) 18) (delimit (last 6 $lines) "\n") -}}
+          {{- end }}
+  <pre class="nb-out">{{ $text }}</pre>
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end }}
+</div>
+{{- end -}}

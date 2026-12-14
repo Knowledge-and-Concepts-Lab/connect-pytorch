@@ -1,0 +1,61 @@
+baseURL = "https://knowledge-and-concepts-lab.github.io/connect-pytorch/"
+locale = "en"
+title = "CONNECT"
+disableKinds = ["taxonomy", "term", "rss"]
+enableRobotsTXT = true
+
+[params]
+  description = "CONNECT: free tutorials and a PyTorch library for building neural network models of cognition, from feed-forward networks to continuous-time attractor networks and simulated brain damage."
+  tagline = "Contemporary Neural Networks for Engaging Cognitive Theory"
+  # GitHub repository that holds the notebooks; used for the "Open in Colab" buttons and install instructions.
+  # Colab can only open notebooks from a public repository.
+  repo = "Knowledge-and-Concepts-Lab/connect-pytorch"
+  branch = "main"
+  lab = "https://kclabgroup.org/"
+
+[menus]
+  [[menus.main]]
+    name = "Tutorials"
+    pageRef = "/tutorials"
+    weight = 10
+  [[menus.main]]
+    name = "Quick start"
+    url = "/#quick-start"
+    weight = 20
+  [[menus.main]]
+    name = "Install"
+    url = "/#install"
+    weight = 25
+  [[menus.main]]
+    name = "GitHub"
+    url = "https://github.com/Knowledge-and-Concepts-Lab/connect-pytorch"
+    weight = 30
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+# Leave $...$ and $$...$$ untouched for KaTeX (pages with "math: true" load it).
+[markup.goldmark.extensions.passthrough]
+  enable = true
+  [markup.goldmark.extensions.passthrough.delimiters]
+    block = [["$$", "$$"]]
+    inline = [["$", "$"]]
+
+# The tutorial notebooks are read straight from the repository's tutorials folder, so they have a single source.
+[module]
+  [[module.mounts]]
+    source = "content"
+    target = "content"
+  [[module.mounts]]
+    source = "layouts"
+    target = "layouts"
+  [[module.mounts]]
+    source = "assets"
+    target = "assets"
+  [[module.mounts]]
+    source = "static"
+    target = "static"
+  [[module.mounts]]
+    source = "../tutorials"
+    target = "assets/tutorials"
+    files = ["**.ipynb", "**.csv"]

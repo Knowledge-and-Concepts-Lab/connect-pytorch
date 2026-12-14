@@ -12,3 +12,8 @@ site/
 # Data downloaded or written by the tutorial notebooks
 tutorials/**/data/
 tutorials/**/my_digits/
+
+# Hugo website build output
+website/public/
+website/resources/
+website/.hugo_build.lock

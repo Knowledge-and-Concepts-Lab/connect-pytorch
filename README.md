@@ -29,6 +29,9 @@ CONNECT is for researchers and students who want to:
 Each tutorial is a Jupyter notebook that runs in Google Colab, with a "try it yourself" version that leaves the code
 for you to write.
 
+The tutorial website (source in [`website/`](website/)) shows every notebook with its results, with buttons to open it
+in Colab. No experience with TensorFlow/Keras is assumed; notes marked **For Keras users** compare the two.
+
 ## Development setup
 
 ```bash

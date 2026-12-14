@@ -1,0 +1,28 @@
+{{ define "main" }}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <p class="eyebrow">Tutorials and tools for cognitive modelling in PyTorch</p>
+      <h1>CONNECT</h1>
+      <p class="tagline">{{ site.Params.tagline }}</p>
+      <p class="lede">{{ .Params.lede | markdownify }}</p>
+      <p class="hero-links">
+        <a class="button" href="{{ "tutorials/" | relURL }}">Start the tutorials</a>
+        <a class="button ghost" href="#quick-start">Quick start</a>
+        <a class="button ghost" href="#install">Install</a>
+      </p>
+    </div>
+    <figure class="hero-figure">
+      {{ with (resources.Get "logo_sparklebrain.png").Resize "640x webp q85" }}<img src="{{ .RelPermalink }}" alt="" width="320" height="{{ div .Height 2 }}">{{ end }}
+    </figure>
+  </div>
+</section>
+
+<div class="wrap home-body">
+  <div class="prose">{{ .Content }}</div>
+  <section class="section-tutorials">
+    <h2 class="section-title" id="tutorials">The tutorials</h2>
+    {{ partial "tutorial-list.html" . }}
+  </section>
+</div>
+{{ end }}

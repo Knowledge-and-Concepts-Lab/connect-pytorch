@@ -1,0 +1,22 @@
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <h2 class="footer-title">CONNECT</h2>
+      <p>{{ site.Params.tagline }}: tutorials and a PyTorch library for neural network models of cognition.</p>
+    </div>
+    <div>
+      <h2 class="footer-title">Links</h2>
+      <ul class="plain">
+        <li><a href="{{ "tutorials/" | relURL }}">Tutorials</a></li>
+        <li><a href="https://github.com/{{ site.Params.repo }}">Source code on GitHub</a></li>
+        <li><a href="https://github.com/{{ site.Params.repo }}/issues">Report a problem or ask a question</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="footer-title">Made by</h2>
+      <p>The <a href="{{ site.Params.lab }}">Knowledge and Concepts Lab</a>. Free to use and adapt under the
+        <a href="https://github.com/{{ site.Params.repo }}/blob/{{ site.Params.branch }}/LICENSE">MIT license</a>.</p>
+    </div>
+  </div>
+  <div class="wrap footer-base">© {{ now.Year }} Knowledge and Concepts Lab</div>
+</footer>

@@ -45,3 +45,11 @@ reference only: do not port its code.
   decay does not give the error-vs-decay balance the division of labor depends on). With g = 5 the phonological
   pathway gives up even the high-frequency exceptions. Hub latency and error types use weight noise into the hub:
   removing hub units does not slow naming in this model.
+
+## Tutorial narrative and website
+
+- The tutorials are for anyone learning, not for a particular class: do not refer to a class, lecture or course.
+- Do not assume the reader knows Keras. Comparisons with TensorFlow/Keras are optional asides marked
+  **For Keras users:**, and every sentence must make sense to a reader who skips them.
+- The Hugo website is in `website/` (see `website/README.md`). It reads the notebooks from `tutorials/` and shows their
+  saved outputs. A new notebook needs a page in `website/content/tutorials/`.

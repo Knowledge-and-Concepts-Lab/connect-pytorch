@@ -1,0 +1,27 @@
+{{/* For tutorial pages: a contents box (top) or previous/next links (bottom).
+     Usage: {{ partial "series-nav.html" (dict "page" . "where" "top") }} */}}
+{{ $cur := .page }}
+{{ with $cur.Parent }}{{ if .Params.series }}
+  {{ $pages := .Pages.ByWeight }}
+  {{ if eq $.where "top" }}
+    <details class="series">
+      <summary class="series-title">All tutorials in the series</summary>
+      <ol>
+        {{ range $pages }}
+          <li><span class="part">{{ .Params.part }}</span> {{ if eq .RelPermalink $cur.RelPermalink }}<strong aria-current="page">{{ .LinkTitle }}</strong>{{ else }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</li>
+        {{ end }}
+      </ol>
+    </details>
+  {{ else }}
+    {{ $prev := "" }}{{ $next := "" }}{{ $found := false }}
+    {{ range $pages }}
+      {{ if eq .RelPermalink $cur.RelPermalink }}{{ $found = true }}
+      {{ else if not $found }}{{ $prev = . }}
+      {{ else if not $next }}{{ $next = . }}{{ end }}
+    {{ end }}
+    <nav class="series-pager" aria-label="Previous and next tutorial">
+      {{ with $prev }}<a class="prev" href="{{ .RelPermalink }}"><span>Previous</span>{{ .Params.part }} {{ .LinkTitle }}</a>{{ else }}<span></span>{{ end }}
+      {{ with $next }}<a class="next" href="{{ .RelPermalink }}"><span>Next</span>{{ .Params.part }} {{ .LinkTitle }}</a>{{ end }}
+    </nav>
+  {{ end }}
+{{ end }}{{ end }}

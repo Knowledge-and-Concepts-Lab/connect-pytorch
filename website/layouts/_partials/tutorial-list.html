@@ -1,0 +1,20 @@
+{{/* Cards for every tutorial, in order, each with a link to its page and an Open in Colab button. */}}
+{{ with site.GetPage "/tutorials" }}
+<ol class="tutorial-list">
+  {{ range .Pages.ByWeight }}
+  <li class="tutorial-card{{ if eq .Params.library "CONNECT" }} uses-connect{{ end }}">
+    <p class="part">{{ .Params.part }}</p>
+    <div>
+      <h3><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h3>
+      <p>{{ .Params.summary | markdownify }}</p>
+      <p class="card-meta">
+        {{ with .Params.library }}<span class="tag{{ if eq . "CONNECT" }} tag-connect{{ end }}">{{ . }}</span>{{ end }}
+        {{ with .Params.time }}<span>{{ . }}</span>{{ end }}
+        <a href="{{ .RelPermalink }}">Read</a>
+        {{ with .Params.notebook }}<a href="{{ partial "colab-url.html" . }}">Open in Colab</a>{{ end }}
+      </p>
+    </div>
+  </li>
+  {{ end }}
+</ol>
+{{ end }}

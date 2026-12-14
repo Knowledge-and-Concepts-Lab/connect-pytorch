@@ -1,0 +1,20 @@
+{{ define "main" }}
+<article class="wrap page">
+  <header class="page-header">
+    {{ with .Params.part }}<p class="eyebrow">Tutorial {{ . }}</p>{{ end }}
+    <h1>{{ .Title }}</h1>
+    {{ with .Params.summary }}<p class="lede">{{ . | markdownify }}</p>{{ end }}
+    {{ if or .Params.time .Params.uses .Params.after }}
+    <dl class="facts">
+      {{ with .Params.after }}<div><dt>Work through first</dt><dd>{{ . | markdownify }}</dd></div>{{ end }}
+      {{ with .Params.uses }}<div><dt>Uses</dt><dd>{{ . | markdownify }}</dd></div>{{ end }}
+      {{ with .Params.time }}<div><dt>Run time</dt><dd>{{ . }}</dd></div>{{ end }}
+    </dl>
+    {{ end }}
+  </header>
+  {{ partial "series-nav.html" (dict "page" . "where" "top") }}
+  {{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
+  {{ partial "notebook.html" . }}
+  {{ partial "series-nav.html" (dict "page" . "where" "bottom") }}
+</article>
+{{ end }}
